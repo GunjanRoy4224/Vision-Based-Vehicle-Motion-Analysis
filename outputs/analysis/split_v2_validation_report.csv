@@ -1,0 +1,4 @@
+split,SHARP_LEFT,SHARP_RIGHT,HALTED,total_frames,n_videos
+train,91,98,891,3726,12
+val,52,77,182,715,3
+test,145,234,164,2976,4

@@ -1,0 +1,100 @@
+# ==========================================================
+# Python
+# ==========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build / Distribution
+build/
+dist/
+*.egg-info/
+
+# ==========================================================
+# Virtual Environments
+# ==========================================================
+venv/
+.venv/
+env/
+ENV/
+
+# ==========================================================
+# Jupyter
+# ==========================================================
+.ipynb_checkpoints/
+
+# ==========================================================
+# IDEs / Editors
+# ==========================================================
+.vscode/
+.idea/
+*.code-workspace
+
+# ==========================================================
+# Operating System
+# ==========================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================================
+# Logs
+# ==========================================================
+*.log
+logs/
+outputs/logs/*
+!outputs/logs/.gitkeep
+
+# ==========================================================
+# Python Cache / Testing
+# ==========================================================
+.pytest_cache/
+.mypy_cache/
+.cache/
+.coverage
+htmlcov/
+
+# ==========================================================
+# Models (Generated binaries)
+# ==========================================================
+*.pkl
+*.joblib
+models/trained/
+outputs/model_cache/
+
+# ==========================================================
+# Dataset
+# ==========================================================
+data/raw/*
+!data/raw/.gitkeep
+
+data/processed/*
+!data/processed/.gitkeep
+
+data/engineered/*
+!data/engineered/.gitkeep
+
+
+# ==========================================================
+# Outputs (Generated)
+# ==========================================================
+outputs/predictions/*
+!outputs/predictions/.gitkeep
+
+# Uncomment if figures are regenerated automatically
+outputs/figures/*
+!outputs/figures/.gitkeep
+
+# Uncomment if confusion matrices are regenerated
+outputs/confusion_matrices/*
+!outputs/confusion_matrices/.gitkeep
+
+# ==========================================================
+# Temporary Files
+# ==========================================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+

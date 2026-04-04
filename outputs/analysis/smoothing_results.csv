@@ -1,0 +1,15 @@
+model,method,window,accuracy,precision,recall,f1,recall_SHARP_LEFT,recall_SHARP_RIGHT,recall_HALTED
+ExtraTrees,raw,0,0.9529,0.9208,0.86,0.8875,0.7724,0.7949,0.8896
+ExtraTrees,majority,3,0.9549,0.9232,0.8659,0.8919,0.7724,0.812,0.8957
+ExtraTrees,majority,5,0.9556,0.9223,0.8703,0.8938,0.7862,0.8162,0.8957
+ExtraTrees,majority,7,0.9556,0.9232,0.868,0.8929,0.7724,0.8205,0.8957
+ExtraTrees,median,3,0.9549,0.9232,0.8659,0.8919,0.7724,0.812,0.8957
+ExtraTrees,median,5,0.9556,0.9223,0.8703,0.8938,0.7862,0.8162,0.8957
+ExtraTrees,median,7,0.9556,0.9232,0.868,0.8929,0.7724,0.8205,0.8957
+LogisticRegression,raw,0,0.9465,0.859,0.8991,0.8782,0.8345,0.8803,0.9202
+LogisticRegression,majority,3,0.9482,0.8649,0.901,0.8822,0.8345,0.8803,0.9264
+LogisticRegression,majority,5,0.9505,0.8732,0.8998,0.8861,0.8345,0.8718,0.9264
+LogisticRegression,majority,7,0.9532,0.8779,0.9083,0.8927,0.8345,0.8803,0.9509
+LogisticRegression,median,3,0.9482,0.8649,0.901,0.8822,0.8345,0.8803,0.9264
+LogisticRegression,median,5,0.9505,0.8732,0.8998,0.8861,0.8345,0.8718,0.9264
+LogisticRegression,median,7,0.9532,0.8779,0.9083,0.8927,0.8345,0.8803,0.9509
