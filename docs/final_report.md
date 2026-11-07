@@ -1,7 +1,7 @@
 # Technical Final Report: Vehicle State Classification
 
 ## 1. Executive Summary
-This project successfully developed a machine learning pipeline to classify the state of a vehicle (`AHEAD`, `HALTED`, `SHARP_LEFT`, `SHARP_RIGHT`) using solely optical flow data extracted from an uncalibrated monocular camera. Through systematic, physics-inspired feature engineering, the model's Macro F1 score on a strictly held-out test set improved from a baseline of **42.36%** to **85.72%**. The final solution utilizes an ExtraTrees Classifier deployed alongside temporal smoothing heuristics, offering a robust, interpretable, and computationally lightweight architecture suitable for real-time edge processing.
+This project successfully developed a machine learning pipeline to classify the state of a vehicle (`AHEAD`, `HALTED`, `SHARP_LEFT`, `SHARP_RIGHT`) using solely optical flow data extracted from an uncalibrated monocular camera. Through systematic, physics-inspired feature engineering, the final Logistic Regression pipeline achieved **94.31% test accuracy** and **87.26% Macro F1** on the held-out test set (2,972 frames). The final solution utilizes Logistic Regression with custom class weights and a 7-frame majority-vote temporal smoother.
 
 ## 2. Problem Statement
 Autonomous vehicle navigation heavily relies on ego-motion estimation. While complex multi-sensor fusion (LiDAR, IMU, GPS) is the industry standard, this project investigates the limits of purely visual odometry. The goal is to accurately classify vehicle maneuvers relying only on a forward-facing camera, minimizing hardware cost and establishing a redundancy fallback for sensor failures.
@@ -17,8 +17,8 @@ The pipeline operates strictly step-by-step:
 1. **Preprocessing**: Grayscale conversion and resolution normalization.
 2. **Optical Flow**: Farneback Dense Optical Flow generation.
 3. **Feature Engineering**: Vector transformation into 29 spatial and temporal descriptors.
-4. **Inference**: ExtraTrees prediction.
-5. **Temporal Smoothing**: Rolling majority vote (5-frame window) to eliminate transient noise and enforce continuous segment output.
+4. **Inference**: Logistic Regression prediction using the final custom class weights.
+5. **Temporal Smoothing**: Majority-vote smoothing (7-frame window) to eliminate transient noise and enforce continuous segment output.
 
 ## 5. Data Preparation
 Given the lack of initial labels, a custom annotation utility was engineered to allow quick segment-level labeling of the 21 sequences. The data split originally relied on a simple sorted assignment (Train: 0-13, Val: 14-16, Test: 17-20). This naive approach resulted in near-zero representation of minority turning classes in the test set. 
@@ -45,22 +45,25 @@ EDA highlighted severe class imbalance. Analysis of `mean_dx` confirmed it is an
 * **Temporal Features (V3)**: Added short-horizon rolling averages, creating a robust 29-feature vector that raised the ceiling of linear separability.
 
 ## 10. Model Benchmarking
-Following the final feature integration, four models were benchmarked:
-1. **Logistic Regression**: 85.19% Macro F1
-2. **Random Forest**: 76.85% Macro F1
-3. **Gradient Boosting**: 84.52% Macro F1
-4. **ExtraTrees**: 85.72% Macro F1
+Following the final feature integration, four models were benchmarked on the same test split:
 
-*Key Insight:* Logistic regression nearly tied tree ensembles. The feature engineering successfully untangled the data, rendering the classes largely linearly separable in the 29-dimensional space.
+| Model | Test Accuracy | Macro Precision | Macro Recall | Macro F1 |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 94.65% | 85.90% | 89.91% | 87.82% |
+| Random Forest | 92.19% | 92.37% | 72.49% | 79.73% |
+| Gradient Boosting | 94.82% | 91.67% | 83.52% | 87.19% |
+| ExtraTrees | 95.29% | 92.08% | 86.00% | 88.75% |
+
+*Key Insight:* ExtraTrees achieved the strongest Macro F1 in this benchmark comparison. The deployed final pipeline was subsequently configured as Logistic Regression with custom class weights; its final evaluation is reported separately below.
 
 ## 11. Hyperparameter Tuning & Class Weight Optimization
-All models utilized `class_weight='balanced'` to penalize majority class misclassifications heavily. The ExtraTrees classifier required minimal tuning beyond fully growing trees with a `min_samples_leaf=2` regularization step to prevent extreme overfitting on minority subsets.
+The final Logistic Regression model uses custom sample weights (`AHEAD=1`, `HALTED=4`, `SHARP_LEFT=20`, `SHARP_RIGHT=20`) to increase the influence of minority turning classes. The model uses `C=1.0`, `penalty='l2'`, `solver='lbfgs'`, and `max_iter=3000`; features are standardized using a `StandardScaler` fitted on the training partition.
 
 ## 12. Error & Boundary Analysis
 Error analysis revealed the remaining misclassifications heavily clustered around state boundaries—the subjective transition frames where a vehicle shifts from `AHEAD` to `SHARP_LEFT`. Because humans label these transitions imprecisely, the model inevitably predicts transitions slightly earlier or later than the human annotator, severely punishing frame-by-frame evaluation metrics despite predicting the maneuver correctly in principle.
 
 ## 13. Final Champion Model
-The **ExtraTrees Classifier** combined with a 5-frame temporal smoothing post-processor represents the champion pipeline. It perfectly balances high predictive capacity with rapid inference times suitable for onboard vehicle deployment.
+The **Logistic Regression** model with custom-v4-sym sample weights and a 7-frame majority-vote smoother represents the final champion pipeline. On the held-out test set, it achieved **94.31% accuracy** and **87.26% Macro F1**, with 169 misclassified frames out of 2,972 (5.7%). Per-class recall was 95.7% for `AHEAD`, 93.2% for `HALTED`, 83.5% for `SHARP_LEFT`, and 87.2% for `SHARP_RIGHT`. The smoothing implementation uses a centered window (`causal=False`), so this reported pipeline is offline sequence processing rather than strictly causal real-time inference.
 
 ## 14. Challenges & Key Learnings
 1. **Data Leakage Traps**: Calculating rolling features before grouping by video ID artificially leaked temporal context between unrelated sequences. This was caught and remedied early.
@@ -73,7 +76,7 @@ The **ExtraTrees Classifier** combined with a 5-frame temporal smoothing post-pr
 
 ## 16. Future Improvements
 * **Advanced Flow Networks**: Migrating from Farneback to RAFT (Recurrent All-Pairs Field Transforms) for higher quality motion vectors.
-* **Sequence Models**: Upgrading the classifier from ExtraTrees to a Temporal Convolutional Network (TCN) to natively learn maneuver durations.
+* **Sequence Models**: Exploring a Temporal Convolutional Network (TCN) to natively learn maneuver durations.
 
 ## 17. Conclusion
 This project successfully demonstrates that physics-driven feature engineering applied to raw optical flow can achieve highly accurate state classification without the need for complex, heavy deep learning architectures. By resolving dataset splits and optimizing class weights, the pipeline is highly capable, interpretable, and production-ready.
