@@ -300,7 +300,7 @@ The recorded metrics in this README are taken from the committed analysis artifa
 
 ## Author
 
-**Gunjan Roy**
+**Gunjan Kumar**
 
 GitHub: [@GunjanRoy4224](https://github.com/GunjanRoy4224)
 
