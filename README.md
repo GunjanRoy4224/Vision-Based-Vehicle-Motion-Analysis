@@ -2,6 +2,8 @@
 
 A classical computer-vision and machine-learning pipeline for classifying vehicle motion states from forward-facing monocular camera sequences. The system uses Farneback dense optical flow, interpretable spatial and temporal feature engineering, a class-weighted Logistic Regression classifier, and per-video temporal post-processing.
 
+**Live Dashboard:** https://vision-based-vehicle-motion-analysis.streamlit.app/
+
 The final inference pipeline predicts four states:
 
 - **AHEAD**
